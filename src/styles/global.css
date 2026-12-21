@@ -592,6 +592,10 @@ section {
   margin: 0;
 }
 
+.about-me__education p + p {
+  margin-top: 0.45rem;
+}
+
 .about-me__education strong {
   color: var(--text-main);
 }
