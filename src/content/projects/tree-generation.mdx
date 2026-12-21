@@ -1,0 +1,76 @@
+---
+title: "Procedural Plant Growth"
+description: "A Unity simulation that grows animated trees, shrubs, and conifers using the space colonization algorithm, with shadow response and mouse painting."
+images: ["/portfolio/images/plantGrowth.png", "/portfolio/images/plantGrowthWireframe.png", "/portfolio/images/plantGrowthTypes.png", "/portfolio/images/plantGrowthPaint.png"]
+---
+
+<div class="project-row">
+	<div class="project-text">
+		<h2>Project Goals and Intro</h2>
+        <p>This project was an individual lab for an Ohio State course (CSE 3541). It procedurally generates a natural-looking scene full of plants, grown with the space colonization algorithm from Runions et al.'s 2007 paper, <em>Modeling Trees with a Space Colonization Algorithm</em>. The algorithm scatters a cloud of attractor points through a volume and grows a branching skeleton toward them, so the shape of the plant comes from where the points are placed rather than from hand-authored branching rules.</p>
+        <p>A secondary goal was to structure the code so the plant generation could be reused in other game projects. That meant keeping the growth logic, the geometry, and the scene setup independent of each other. The mesh generation was the area I had the least experience with going in, and the part where I did the most research.</p>
+	</div>
+	<div class="project-media">
+		<img src="/portfolio/images/plantGrowth.png" alt="Scene of procedurally grown plants" />
+	</div>
+</div>
+
+<div class="project-row reverse">
+	<div class="project-text">
+		<h2>Representing the Plant and Colonizing Space</h2>
+        <p>A plant is stored as a flat list of nodes, each holding a position and a reference to its parent. I first considered a recursive branch structure, but space colonization compares every attractor against every node and can grow from any node, not just the tips, so a flat list fits better. Nodes are always added after their parent, which gives a valid parent-first ordering that later steps rely on. Branches can still be derived from the list, since a branch is just a chain of nodes between branch points.</p>
+        <p>At each step, every attractor finds the nearest node within an influence radius. Each node that was pulled grows a new node one segment length away, in the direction of the average of the unit vectors to its attractors. Attractors within a kill radius of any node are removed, and the plant is finished when nothing can grow. The volume the attractors are scattered in sits behind an interface that only has to produce a random point, so an ellipsoid volume and a cone volume feed the same growth code. That separation is what lets one algorithm produce several kinds of plant.</p>
+        <p>Before building any geometry, I drew the skeleton as lines with Gizmos. That was enough to tune the influence radius, kill radius, and segment length on their own.</p>
+	</div>
+	<div class="project-media">
+		<img src="/portfolio/images/plantGrowthWireframe.png" alt="Wireframe of a grown tree showing the branch tube geometry" />
+	</div>
+</div>
+
+<div class="project-row">
+	<div class="project-text">
+		<h2>Building the Mesh and Animating Growth</h2>
+        <p>The skeleton is turned into a mesh by treating each segment as a short tube: a ring of vertices around the parent end, another around the child end, perpendicular to the segment direction, joined by two triangles per side. The two perpendicular vectors for each ring come from cross products, and the reference vector has to change when a segment points nearly straight up to avoid a degenerate result.</p>
+        <p>Branch thickness follows the pipe model, where the cross-section area of a parent equals the sum of its children's. Tips get a small fixed radius and each parent's radius is computed from its children. Because the node list is parent-first, iterating it in reverse visits every child before its parent, so no recursion is needed.</p>
+        <p>To make growth gradual, each node stores a growth value from 0 to 1 and its segment tip moves from the parent's position to its own as the value increases. A node only starts growing once its parent finishes, and the algorithm takes its next step once every segment is done, so the plant grows outward in waves while radii ease toward their targets.</p>
+	</div>
+	<div class="project-media">
+		<img src="/portfolio/images/plantGrowthTypes.png" alt="Tree, shrub, and conifer grown side by side" />
+	</div>
+</div>
+
+<div class="project-row reverse">
+	<div class="project-text">
+		<h2>Plant Types, Leaves, and Light</h2>
+        <p>Each plant implements a common interface and shares a base class that owns the algorithm, the animation, the attractors, and the decision of when to take the next growth step. A tree grows a straight trunk up to its volume before colonizing a crown, a shrub starts with several stems around its base, and a conifer is a tree that colonizes a cone-shaped volume. A factory builds the right plant and volume from a type and size, and a species asset bundles everything one kind of plant needs so it can be edited in the inspector.</p>
+        <p>Leaves are drawn with instanced rendering of a single shared mesh instead of one object per leaf, in batches to stay within the per-call instance limit. Only nodes thin enough to be twigs carry leaves, and each leaf scales with its node's growth value so leaves unfurl as branches extend. Leaf selection and rotation are derived from the node index using the golden angle rather than random values, so they stay stable between frames and do not flicker.</p>
+        <p>Plants also respond to shadow. A point counts as lit if a ray toward the directional light hits nothing on the shadow caster layer, and attractors in shadow are removed before each growth step. Plants therefore bend around obstacles, but this is not true phototropism, and it was the part of the project I was least satisfied with.</p>
+	</div>
+	<div class="project-media">
+		<img src="/portfolio/images/plantGrowthShadow.png" alt="Tree growing sideways to avoid the shadow of an obstacle" />
+	</div>
+</div>
+
+<div class="project-row">
+	<div class="project-text">
+		<h2>Painting Plants and the Procedural Scene</h2>
+        <p>Because the growth code is separate from the volume it colonizes, a new source of attractors was enough to add interactivity. When the user clicks and drags, a new plant is rooted where the mouse goes down, and attractors are added along the path of the cursor so the plant stays connected even when the mouse moves quickly. Attractor and node counts are capped to keep the frame rate stable. Holding the cursor still raises the growth height, so the plant grows upward while it moves along the ground otherwise. Getting the plant to keep up with the cursor was mostly tuning segment length and growth time.</p>
+        <p>The surrounding scene is generated from a seed. Obstacles are placed first with dart-throwing point scatter, then plants are placed around them with a spacing based on their size. Each plant gets a weighted-random species, a varied size, and a random start delay, so the scene fills in gradually and a single frame shows several stages of growth at once.</p>
+	</div>
+	<div class="project-media">
+		<img src="/portfolio/images/plantGrowthPaint.png" alt="Painting plants with the mouse" />
+	</div>
+</div>
+
+<div class="project-row text-only-pair">
+	<div class="project-text">
+		<h2>Limitations and Design Notes</h2>
+        <p>Looking back, a few design choices would change. The node class mixes plant structure with animation state, and splitting them would keep the data structure independent of how it is animated. Plant constructors kept gaining parameters as features were added, and grouping them into a single definition object would stop that growth. The component that drives each plant is created first and configured afterward, where creating it fully configured would be cleaner.</p>
+        <p>The nearest-node search compares every attractor against every node. That is fine at the sizes used here, but a spatial grid would make growth much cheaper and allow larger and more numerous plants. The painter also only supports mouse input.</p>
+	</div>
+	<div class="project-text">
+		<h2>Outcomes and Next Steps</h2>
+        <p>The result is a Unity simulation that grows animated trees, shrubs, and conifers, responds to shadows, and lets the user paint plants into a seeded procedural scene. I learned the most from implementing an unfamiliar growth algorithm and from building meshes procedurally.</p>
+        <p>The next steps are replacing shadow-based attractor removal with real phototropism, adding the spatial grid for the nearest-node search, and supporting controller input for painting.</p>
+	</div>
+</div>

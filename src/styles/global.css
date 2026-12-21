@@ -624,6 +624,32 @@ section {
   max-width: 52rem;
 }
 
+.skills__toggle-all {
+  margin-top: 1.25rem;
+  padding: 0.45rem 1rem;
+  background: transparent;
+  color: var(--text-muted);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.skills__toggle-all:hover,
+.skills__toggle-all:focus-visible {
+  color: var(--text-main);
+}
+
+.skills__toggle-all:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 0.25rem;
+}
+
 .skills-groups {
   display: flex;
   flex-direction: column;
@@ -696,6 +722,30 @@ section {
   outline: 2px solid var(--accent-primary);
   outline-offset: 0.25rem;
   border-radius: 2px;
+}
+
+.skills-group__mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: 0.5rem;
+}
+
+.skills-group__mini-icon {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.3s ease calc(var(--i) * 40ms + 150ms),
+    transform 0.3s ease calc(var(--i) * 40ms + 150ms);
+}
+
+.skills-group[open]:not(.is-closing) .skills-group__mini-icon {
+  opacity: 0;
+  transform: translateY(-0.3rem) scale(0.8);
+  transition-delay: 0s;
 }
 
 .skills-group__content {
@@ -901,6 +951,7 @@ section {
   .skills-row__dropdown,
   .skills-row__panel > .skill-item__list,
   .skills-group__content,
+  .skills-group__mini-icon,
   .skills-group__title::after,
   .skill-item__label {
     transition: none;

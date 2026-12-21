@@ -1,0 +1,64 @@
+---
+title: "Predator and Prey Agents"
+description: "A Unity scene where predator and prey agents wander, flee, and chase using a finite state machine, with debug visualization of their perception."
+images: ["/portfolio/images/predatorPrey.png", "/portfolio/images/predatorPreyPreyDebug.png", "/portfolio/images/predatorPreyPredatorDebug.png"]
+---
+
+<div class="project-row">
+	<div class="project-text">
+		<h2>Project Goals and Intro</h2>
+		<p>This project was an individual lab for an Ohio State course (CSE 3541). It defines predator and prey behavior and demonstrates it in a Unity scene. Prey wander until they spot a threat and then flee, while predators wander until they spot prey and then chase and destroy it. The agents are built on a finite state machine so that new behaviors can be added as states without rewriting the agents themselves.</p>
+		<p>The focus was on readable, abstracted agent code and on making the behavior look natural. Both agents also draw their perception as debug rays in the Scene view, which made it much easier to see why an agent chose a direction.</p>
+	</div>
+	<div class="project-media">
+		<img src="/portfolio/images/predatorPrey.png" alt="Overview of the test environment with obstacles, predators, and prey" />
+	</div>
+</div>
+
+<div class="project-row text-only-pair">
+	<div class="project-text">
+		<h2>Wandering and the State Machine</h2>
+		<p>The first piece was random wandering: an agent picks a random direction and keeps casting rays ahead to detect obstacles. Tags separate the obstacles an agent should avoid from objects it can ignore, and all movement is along the ground plane, so calculations ignore the vertical axis.</p>
+		<p>That logic was then moved into a state machine. An agent brain interface defines the shared contract, and a lightweight state interface defines Enter, Update, and Exit. The wander behavior became the first state, and because it only depends on the brain interface, predators and prey reuse it unchanged.</p>
+	</div>
+	<div class="project-text">
+		<h2>Prey Perception</h2>
+		<p>Prey fire a fan of rays along the ground plane to find obstacles. If every ray hits, the prey assumes it is in a corner and turns fully around. If only some hit, it computes a tangent to the obstacle using a cross product with the up vector and picks the direction that clears the obstacle fastest.</p>
+		<p>Threat detection combines two checks, since Unity has no built-in way to cast a vision area. An overlap sphere finds nearby threats, then a ray cast confirms that the threat is actually visible from the prey's position and inside its vision cone.</p>
+	</div>
+</div>
+
+<div class="project-row">
+	<div class="project-text">
+		<h2>Fleeing</h2>
+		<p>When a threat is spotted, the prey enters a flee state and moves away from the threat's most recently seen position. Fleeing is timer-based: the timer starts when the threat is noticed and resets whenever the threat is seen again, so the prey keeps running only while the threat is a current concern.</p>
+		<p>The prey only knows where the threat was last seen, not where it is now. That is less realistic than an animal that could rely on hearing or smell, but it means prey cannot flee endlessly from a threat it has lost track of. The flee state reuses the obstacle-dodging logic from wandering, with distance from the threat as the priority.</p>
+	</div>
+	<div class="project-media">
+		<img src="/portfolio/images/predatorPreyPreyDebug.png" alt="Prey debug view showing heading, vision cone, and obstacle rays" />
+	</div>
+</div>
+
+<div class="project-row reverse">
+	<div class="project-text">
+		<h2>The Predator</h2>
+		<p>Predators needed little new work. They wander by default, look for something that moves them into another state, and navigate obstacles the same way prey do. The differences are the target, which is prey rather than a threat, and the direction of movement, which is toward the target instead of away.</p>
+		<p>The only new state is a chase state, which mirrors the flee state: a timer tracks how long the predator keeps chasing the last seen prey and lets it give up eventually. On contact, the predator checks the colliding object's tag so it only destroys prey and not parts of the environment.</p>
+	</div>
+	<div class="project-media">
+		<img src="/portfolio/images/predatorPreyPredatorDebug.png" alt="Predator debug rays turning red when an obstacle is detected" />
+	</div>
+</div>
+
+<div class="project-row text-only-pair">
+	<div class="project-text">
+		<h2>The Test Scene</h2>
+		<p>The test environment is a square arena with a wall dividing the bottom half, a cylinder and a round obstacle in the top corners, and a moving wall in the bottom right that bounces between the arena walls. The different obstacle types exercise different avoidance cases.</p>
+		<p>Predators are red capsules and prey are green capsules. Since prey are destroyed when caught, a spawner instantiates new prey over time while the number of predators stays at two.</p>
+	</div>
+	<div class="project-text">
+		<h2>Limitations and Outcomes</h2>
+		<p>The agents behave the way I wanted, and the debug visualization makes their decisions easy to follow. The code structure is the weaker part. The shared interfaces help, but the predator and prey brains duplicate logic such as obstacle avoidance and target search, which a shared base class would remove.</p>
+		<p>The next step would be restructuring the agent classes around a common base so new agent types need less repeated code, which is the main change needed to make the system as scalable as the state machine is.</p>
+	</div>
+</div>

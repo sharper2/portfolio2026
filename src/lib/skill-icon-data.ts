@@ -7,6 +7,7 @@ import {
   siJira,
   siMonogame,
   siMui,
+  siPython,
   siRadixui,
   siReact,
   siTailwindcss,
@@ -48,10 +49,12 @@ const imageIconById: Partial<Record<SkillIconId, { title: string; path: string }
   csharp: { title: 'C#', path: 'icons/csharp-logo.svg' },
   java: { title: 'Java', path: 'icons/java-logo.svg' },
   c: { title: 'C', path: 'icons/c-logo.svg' },
+  scheme: { title: 'Scheme', path: 'icons/scheme-logo.svg' },
 };
 
 const iconById: Partial<Record<SkillIconId, SimpleIcon>> = {
   typescript: siTypescript,
+  python: siPython,
   javascript: siJavascript,
   react: siReact,
   mui: siMui,

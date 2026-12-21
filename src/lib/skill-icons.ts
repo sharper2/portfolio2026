@@ -4,6 +4,8 @@ export type SkillIconId =
   | 'typescript'
   | 'javascript'
   | 'c'
+  | 'python'
+  | 'scheme'
   | 'react'
   | 'mui'
   | 'angular'

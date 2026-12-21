@@ -120,6 +120,28 @@ const skillGroups: SkillGroup[] = [
           }
         ],
       },
+      {
+        name: 'Python',
+        icon: 'python',
+        experience: [
+          {
+            title: 'CSE 3341 - Ohio State',
+            detail: 'Programming languages course. Completed classwork in Python.',
+            href: 'https://data-analytics.osu.edu/courses/cse/3341',
+          },
+        ],
+      },
+      {
+        name: 'Scheme',
+        icon: 'scheme',
+        experience: [
+          {
+            title: 'CSE 3341 - Ohio State',
+            detail: 'Programming languages course. Learned functional programming languages, particularly Scheme.',
+            href: 'https://data-analytics.osu.edu/courses/cse/3341',
+          },
+        ],
+      },
     ],
   },
   {
@@ -309,14 +331,22 @@ function chunkSkills<T>(items: T[], size: number): T[][] {
   <div class="section-inner">
     <h2><span>Skills &amp; Experience</span></h2>
     <p class="skills__intro">
-      Click a skill to see where I've used it. Links go to project writeups when available.
+      Expand a section and click a skill to see where I've used it. Links go to project writeups when available.
     </p>
+    <button type="button" class="skills__toggle-all" data-skills-toggle-all>Expand all</button>
 
     <div class="skills-groups skills-groups--desktop">
       {skillGroups.map((group) => (
-        <details class="skills-group" open>
+        <details class="skills-group">
           <summary class="skills-group__summary">
             <span class="skills-group__title">{group.title}</span>
+            <span class="skills-group__mini" aria-hidden="true">
+              {group.skills.map((skill, index) => (
+                <span class="skills-group__mini-icon" style={`--i: ${index}`}>
+                  <SkillIcon icon={skill.icon} />
+                </span>
+              ))}
+            </span>
           </summary>
 
           <div class="skills-group__content">
@@ -347,9 +377,16 @@ function chunkSkills<T>(items: T[], size: number): T[][] {
 
     <div class="skills-groups skills-groups--mobile">
       {skillGroups.map((group) => (
-        <details class="skills-group" open>
+        <details class="skills-group">
           <summary class="skills-group__summary">
             <span class="skills-group__title">{group.title}</span>
+            <span class="skills-group__mini" aria-hidden="true">
+              {group.skills.map((skill, index) => (
+                <span class="skills-group__mini-icon" style={`--i: ${index}`}>
+                  <SkillIcon icon={skill.icon} />
+                </span>
+              ))}
+            </span>
           </summary>
 
           <div class="skills-group__content">
@@ -502,4 +539,29 @@ function chunkSkills<T>(items: T[], size: number): T[][] {
       });
     });
   });
+  const toggleAllButton = document.querySelector('[data-skills-toggle-all]');
+  const skillGroupEls = Array.from(document.querySelectorAll('.skills-group'));
+
+  if (toggleAllButton && skillGroupEls.length > 0) {
+    const updateToggleAllLabel = () => {
+      const visibleGroups = skillGroupEls.filter((group) => group.getClientRects().length > 0);
+      const allOpen = visibleGroups.every((group) => group.open);
+      toggleAllButton.textContent = allOpen ? 'Collapse all' : 'Expand all';
+    };
+
+    toggleAllButton.addEventListener('click', () => {
+      const shouldOpen = toggleAllButton.textContent === 'Expand all';
+
+      skillGroupEls.forEach((group) => {
+        if (group.open === shouldOpen) return;
+        group.querySelector('.skills-group__summary')?.click();
+      });
+    });
+
+    skillGroupEls.forEach((group) => {
+      group.addEventListener('toggle', updateToggleAllLabel);
+    });
+
+    updateToggleAllLabel();
+  }
 </script>
